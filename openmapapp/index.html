@@ -1,1 +1,635 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1110">
+<meta name="description" content="OpenMapApp — Android-приложение.">
+<title>OpenMapApp — Android project</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1110;
+  --panel: #121c1a;
+  --muted: #a6b8b2;
+  --text: #eef8f4;
+  --accent: #55e0b4;
+  --line: #263832;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 75% 0%, #17352d 0, transparent 38%),
+    var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, sans-serif;
+}
+
+a { color: inherit; }
+
+.wrap {
+  width: min(1120px, calc(100% - 36px));
+  margin: auto;
+}
+
+header {
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-weight: 750;
+  letter-spacing: .04em;
+}
+
+.brand span { color: var(--accent); }
+
+.hero {
+  padding: 78px 0 64px;
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(2.8rem, 8vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: -.06em;
+  margin: 12px 0 22px;
+}
+
+.lead {
+  max-width: 620px;
+  color: var(--muted);
+  font-size: 1.12rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.btn {
+  display: inline-flex;
+  padding: 12px 19px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: #062219;
+  border-color: var(--accent);
+}
+
+.visual {
+  min-height: 280px;
+  border: 1px solid #315347;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #183b31, #101a18);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.visual svg {
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+}
+
+section { padding: 40px 0 60px; }
+
+h2 {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  letter-spacing: -.04em;
+  margin: 0;
+}
+
+.muted { color: var(--muted); }
+
+/* Блок «Почему именно мы?» */
+
+.why {
+  padding: 65px 0 80px;
+}
+
+.why-heading {
+  text-align: center;
+  margin-bottom: 42px;
+}
+
+.why-heading p {
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+/* Две стороны со скриншотами и причинами */
+
+.why-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 42px;
+  align-items: center;
+}
+
+.why-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.reason {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, .8fr);
+  gap: 17px;
+  align-items: center;
+}
+
+.reason.reverse {
+  grid-template-columns: minmax(110px, .8fr) minmax(0, 1fr);
+}
+
+.reason.reverse .reason-image {
+  order: 0;
+}
+
+.reason.reverse .reason-text {
+  order: 1;
+}
+
+.reason-image {
+  padding: 7px;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: .25s;
+}
+
+.reason-image:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+
+.reason-image img {
+  display: block;
+  width: 100%;
+  height: 175px;
+  object-fit: contain;
+  border-radius: 11px;
+}
+
+.reason-text {
+  min-width: 0;
+}
+
+.reason-number {
+  color: var(--accent);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.reason-text h3 {
+  margin: 5px 0 7px;
+  font-size: 1.12rem;
+}
+
+.reason-text p {
+  color: var(--muted);
+  margin: 0;
+  font-size: .9rem;
+}
+
+/* Центральный элемент */
+
+.why-center {
+  display: none;
+}
+
+/* Информация о проекте */
+
+.info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.info article {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.info h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.info p {
+  margin: 0;
+  color: var(--muted);
+}
+
+footer {
+  padding: 28px 0 42px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+/* Просмотр скриншотов */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: #020605ed;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  z-index: 5;
+}
+
+.lightbox.open { display: grid; }
+
+.lightbox img {
+  max-width: min(100%, 1100px);
+  max-height: 88vh;
+  object-fit: contain;
+}
+
+.close {
+  position: absolute;
+  right: 20px;
+  top: 16px;
+  border: 1px solid #52645e;
+  background: #17231f;
+  color: white;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* Адаптация под телефоны */
+
+@media(max-width: 850px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 54px 0 42px;
+  }
+
+  .visual { min-height: 210px; }
+
+  .why-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .reason {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, .7fr);
+  }
+
+  .reason.reverse {
+    grid-template-columns: minmax(120px, .7fr) minmax(0, 1fr);
+  }
+
+  .info { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 480px) {
+  .reason,
+  .reason.reverse {
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+  }
+
+  .reason-image img {
+    height: 145px;
+  }
+
+  .reason-text h3 {
+    font-size: 1rem;
+  }
+
+  .reason-text p {
+    font-size: .82rem;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="wrap brand">OPEN<span>MAP</span>APP</div>
+</header>
+
+<main class="wrap">
+
+  <!-- Главный экран -->
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Android project</div>
+      <h1>OpenMapApp</h1>
+
+      <p class="lead">
+        Исследуй окружающий мир с OpenMapApp.
+        Знакомься с проектом, смотри скриншоты
+        и скачивай приложение.
+      </p>
+
+      <div class="actions">
+        <a class="btn primary" href="./app-debug.apk" download>
+          Скачать APK
+        </a>
+        <a class="btn" href="#why">Почему мы?</a>
+      </div>
+    </div>
+
+    <div class="visual" aria-hidden="true">
+      <svg viewBox="0 0 420 300" fill="none"
+           xmlns="http://www.w3.org/2000/svg">
+
+        <path d="M20 70L130 28L245 72L390 24
+        M20 150L130 108L245 152L390 104
+        M20 230L130 188L245 232L390 184
+        M75 12L55 278M180 12L160 278
+        M285 12L265 278M380 12L360 278"
+        stroke="#477d6a" stroke-width="2" opacity=".7"/>
+
+        <path d="M35 245C90 205 105 125 175 137
+        S265 222 315 147 355 80 390 61"
+        stroke="#55e0b4" stroke-width="6"
+        stroke-linecap="round"/>
+
+        <circle cx="175" cy="137" r="10" fill="#55e0b4"/>
+        <circle cx="315" cy="147" r="10" fill="#55e0b4"/>
+
+        <path d="M210 65C210 45 226 30 246 30
+        S282 45 282 65C282 91 246 119 246 119
+        S210 91 210 65Z" fill="#55e0b4"/>
+
+        <circle cx="246" cy="65" r="10" fill="#0b211a"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Почему именно мы: скриншоты по сторонам от причин -->
+
+  <section class="why" id="why">
+
+    <div class="why-heading">
+      <div class="eyebrow">Our advantages</div>
+      <h2>Почему именно мы?</h2>
+      <p>
+        OpenMapApp — проект, который развивается
+        и открывает новые возможности.
+      </p>
+    </div>
+
+    <div class="why-layout">
+
+      <!-- Левая сторона -->
+
+      <div class="why-side">
+
+        <article class="reason">
+          <div class="reason-text">
+            <span class="reason-number">01</span>
+            <h3>Удобство</h3>
+            <p>
+              Понятный интерфейс и комфортное
+              использование приложения.
+            </p>
+          </div>
+
+          <button class="reason-image"
+                  data-full="./20261203_153845.jpg"
+                  aria-label="Увеличить скриншот">
+            <img src="./20261203_153845.jpg"
+                 alt="Интерфейс OpenMapApp 1"
+                 loading="lazy">
+          </button>
+        </article>
+
+        <article class="reason reverse">
+          <button class="reason-image"
+                  data-full="./20261203_153853.jpg"
+                  aria-label="Увеличить скриншот">
+            <img src="./20261203_153853.jpg"
+                 alt="Интерфейс OpenMapApp 2"
+                 loading="lazy">
+          </button>
+
+          <div class="reason-text">
+            <span class="reason-number">02</span>
+            <h3>Свобода выбора</h3>
+            <p>
+              Самостоятельный проект
+              со своим направлением развития.
+            </p>
+          </div>
+        </article>
+
+        <article class="reason">
+          <div class="reason-text">
+            <span class="reason-number">03</span>
+            <h3>Развитие</h3>
+            <p>
+              Возможность расширять проект
+              и добавлять новые функции.
+            </p>
+          </div>
+
+          <button class="reason-image"
+                  data-full="./20261203_153901.jpg"
+                  aria-label="Увеличить скриншот">
+            <img src="./20261203_153901.jpg"
+                 alt="Интерфейс OpenMapApp 3"
+                 loading="lazy">
+          </button>
+        </article>
+
+      </div>
+
+      <!-- Правая сторона -->
+
+      <div class="why-side">
+
+        <article class="reason reverse">
+          <button class="reason-image"
+                  data-full="./20261203_153905.jpg"
+                  aria-label="Увеличить скриншот">
+            <img src="./20261203_153905.jpg"
+                 alt="Интерфейс OpenMapApp 4"
+                 loading="lazy">
+          </button>
+
+          <div class="reason-text">
+            <span class="reason-number">04</span>
+            <h3>Открытость</h3>
+            <p>
+              Материалы проекта доступны
+              на GitHub.
+            </p>
+          </div>
+        </article>
+
+        <article class="reason">
+          <div class="reason-text">
+            <span class="reason-number">05</span>
+            <h3>Современный подход</h3>
+            <p>
+              Проект создаётся с учётом
+              возможностей Android.
+            </p>
+          </div>
+
+          <button class="reason-image"
+                  data-full="./20261203_163557.jpg"
+                  aria-label="Увеличить скриншот">
+            <img src="./20261203_163557.jpg"
+                 alt="Интерфейс OpenMapApp 5"
+                 loading="lazy">
+          </button>
+        </article>
+
+        <article class="reason reverse">
+          <button class="reason-image"
+                  data-full="./20261203_163605.jpg"
+                  aria-label="Увеличить скриншот">
+            <img src="./20261203_163605.jpg"
+                 alt="Интерфейс OpenMapApp 6"
+                 loading="lazy">
+          </button>
+
+          <div class="reason-text">
+            <span class="reason-number">06</span>
+            <h3>Новые идеи</h3>
+            <p>
+              OpenMapApp — проект с перспективой
+              дальнейшего развития.
+            </p>
+          </div>
+        </article>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Информация о проекте -->
+
+  <section>
+    <div class="eyebrow">About</div>
+    <h2>О проекте</h2>
+
+    <div class="info">
+
+      <article>
+        <h3>Платформа</h3>
+        <p>Android</p>
+      </article>
+
+      <article>
+        <h3>Формат загрузки</h3>
+        <p>
+          APK-файл для установки
+          на совместимое Android-устройство.
+        </p>
+      </article>
+
+      <article>
+        <h3>Материалы</h3>
+        <p>
+          Скриншоты и сборка приложения
+          размещены рядом с этой страницей.
+        </p>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    OpenMapApp ·
+    <a href="https://github.com/papinvadim">
+      GitHub автора
+    </a>
+  </div>
+</footer>
+
+<!-- Увеличение скриншотов -->
+
+<div class="lightbox" id="lightbox"
+     role="dialog" aria-modal="true"
+     aria-label="Просмотр скриншота">
+
+  <button class="close" id="close"
+          aria-label="Закрыть">×</button>
+
+  <img id="large" alt="Увеличенный скриншот">
+
+</div>
+
+<script>
+const box = document.getElementById('lightbox');
+const large = document.getElementById('large');
+
+document.querySelectorAll('.reason-image').forEach(button => {
+  button.addEventListener('click', () => {
+    large.src = button.dataset.full;
+    box.classList.add('open');
+  });
+});
+
+function closeBox() {
+  box.classList.remove('open');
+  large.removeAttribute('src');
+}
+
+document.getElementById('close')
+  .addEventListener('click', closeBox);
+
+box.addEventListener('click', event => {
+  if (event.target === box) closeBox();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeBox();
+});
+</script>
+
+</body>
+</html>
+
