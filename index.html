@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вадим — личный сайт</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #071525, #102b48, #071525);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+#snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+header {
+    text-align: center;
+    padding: 80px 20px 45px;
+}
+
+header h1 {
+    font-size: clamp(38px, 8vw, 65px);
+    margin-bottom: 15px;
+}
+
+header p {
+    color: #b9d9f5;
+    font-size: 19px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 20px;
+}
+
+section {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 22px;
+    backdrop-filter: blur(8px);
+}
+
+h2 {
+    color: #8ecbff;
+    margin-bottom: 18px;
+}
+
+p {
+    line-height: 1.7;
+    color: #e0ebf5;
+}
+
+.projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.project {
+    background: rgba(130,190,255,0.09);
+    border: 1px solid rgba(130,190,255,0.18);
+    padding: 20px;
+    border-radius: 14px;
+    transition: 0.25s;
+}
+
+.project:hover {
+    transform: translateY(-5px);
+    background: rgba(130,190,255,0.16);
+}
+
+.project h3 {
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+a {
+    color: #83caff;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+footer {
+    text-align: center;
+    padding: 35px 15px;
+    color: #91a9bf;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="snow"></canvas>
+
+<header>
+    <h1>Привет! Я Вадим 👋</h1>
+    <p>Программист · Создатель проектов · Любитель музыки</p>
+</header>
+
+<main class="container">
+
+<section>
+    <h2>Обо мне</h2>
+    <p>
+        Меня зовут Вадим. Я живу в Павлодаре, Казахстан.
+        Увлекаюсь программированием, технологиями, музыкой
+        и созданием собственных проектов.
+        Мне нравится придумывать новые идеи и превращать
+        их в настоящие продукты.
+    </p>
+</section>
+
+<section>
+    <h2>Мои проекты</h2>
+
+    <div class="projects">
+
+        <div class="project">
+            <h3>Глобус</h3>
+            <p>
+                Собственная экосистема проектов и сервисов.
+                Включает различные направления и разработки.
+            </p>
+            <a href="https://globus-search.online/" target="_blank">
+                Перейти на сайт →
+            </a>
+        </div>
+
+        <div class="project">
+            <h3>OpenMapApp</h3>
+            <p>
+                Проект картографического приложения
+                для Android с открытой картой.
+            </p>
+            <a href="https://github.com/vadimpapin188/OpenMapApp"
+               target="_blank">
+                GitHub →
+            </a>
+        </div>
+
+        <div class="project">
+            <h3>ВСети</h3>
+            <p>
+                Идея собственного суперприложения
+                с лентой, картами и календарём.
+            </p>
+        </div>
+
+        <div class="project">
+            <h3>Студия 24</h3>
+            <p>
+                Медиа-проект с телевизионным
+                и радиовещательным направлением.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<section>
+    <h2>Мои интересы</h2>
+    <p>
+        💻 Программирование и разработка приложений<br>
+        🎵 Музыка и создание собственных песен<br>
+        🌍 Карты и географические технологии<br>
+        🎮 Minecraft и игровые проекты<br>
+        📡 Технологии и цифровые сервисы
+    </p>
+</section>
+
+<section>
+    <h2>Мой GitHub</h2>
+    <p>
+        Мои разработки и открытые проекты:
+        <a href="https://github.com/papinvadim" target="_blank">
+            github.com/papinvadim
+        </a>
+    </p>
+</section>
+
+</main>
+
+<footer>
+    © 2026 Вадим. Личный сайт.
+</footer>
+
+<script>
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+
+let width, height;
+let flakes = [];
+
+function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function createFlakes() {
+    flakes = [];
+
+    const count = Math.min(
+        180,
+        Math.floor(width * height / 6500)
+    );
+
+    for (let i = 0; i < count; i++) {
+        flakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 3 + 1,
+            speed: Math.random() * 1.5 + 0.5,
+            wind: Math.random() * 0.8 - 0.4,
+            opacity: Math.random() * 0.6 + 0.3
+        });
+    }
+}
+
+createFlakes();
+window.addEventListener("resize", createFlakes);
+
+function animateSnow() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (const flake of flakes) {
+        ctx.beginPath();
+        ctx.arc(
+            flake.x,
+            flake.y,
+            flake.radius,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = `rgba(255,255,255,${flake.opacity})`;
+        ctx.fill();
+
+        flake.y += flake.speed;
+        flake.x += flake.wind + Math.sin(flake.y / 40) * 0.3;
+
+        if (flake.y > height + 5) {
+            flake.y = -5;
+            flake.x = Math.random() * width;
+        }
+
+        if (flake.x > width + 5) flake.x = -5;
+        if (flake.x < -5) flake.x = width + 5;
+    }
+
+    requestAnimationFrame(animateSnow);
+}
+
+animateSnow();
+</script>
+
+</body>
+</html>
