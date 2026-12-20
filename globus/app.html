@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Глобус Мобайл</title>
+    <style>
+        :root {
+            --ios-bg: #F2F2F7;
+            --globus-blue: #1E6C93;
+            --ios-gray: #8E8E93;
+            --card-bg: #FFFFFF;
+            --text-color: #000000;
+            --divider: #C6C6C8;
+        }
+
+        [data-theme="dark"] {
+            --ios-bg: #1C1C1E;
+            --card-bg: #2C2C2E;
+            --text-color: #FFFFFF;
+            --ios-gray: #A1A1A6;
+            --divider: #3A3A3C;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: -apple-system, sans-serif;
+            background-color: var(--ios-bg);
+            color: var(--text-color);
+            display: flex; flex-direction: column;
+            height: 100vh; overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        header {
+            padding-top: env(safe-area-inset-top);
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border-bottom: 0.5px solid var(--divider);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 15px; height: 44px;
+            z-index: 100;
+        }
+
+        .logo { font-weight: 800; color: var(--globus-blue); font-size: 18px; }
+        .weather-widget { font-size: 14px; font-weight: 500; color: var(--ios-gray); }
+
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .search-container { width: 100%; max-width: 450px; position: relative; }
+
+        .filters-container { display: flex; gap: 10px; margin-bottom: 15px; justify-content: center; }
+        .filter-chip { 
+            padding: 8px 16px; border-radius: 20px; background: var(--card-bg); 
+            font-size: 13px; border: 1px solid var(--divider); cursor: pointer; color: var(--text-color);
+        }
+        .filter-chip.active { background: var(--globus-blue); color: white; border-color: var(--globus-blue); }
+
+        .search-bar { 
+            background: var(--card-bg); border-radius: 14px; display: flex; 
+            align-items: center; padding: 5px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+        }
+        .search-bar input { flex: 1; border: none; outline: none; font-size: 17px; padding: 10px; background: transparent; color: inherit; }
+
+        .history-dropdown { 
+            position: absolute; top: 110%; left: 0; right: 0; 
+            background: var(--card-bg); border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); 
+            display: none; flex-direction: column; overflow: hidden; border: 0.5px solid var(--divider); z-index: 100; 
+        }
+        .history-item { padding: 12px 15px; border-bottom: 0.5px solid var(--divider); font-size: 15px; cursor: pointer; }
+
+        .shortcuts-container { display: flex; justify-content: space-around; width: 100%; margin-top: 25px; gap: 10px; }
+        .shortcut-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text-color); width: 70px; }
+        .shortcut-icon { 
+            width: 50px; height: 50px; background: var(--card-bg); border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 6px; 
+        }
+        .shortcut-icon img { width: 30px; height: 30px; }
+
+        .settings-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 200; }
+        .settings-card { background: var(--card-bg); width: 90%; max-width: 380px; border-radius: 20px; padding: 20px; color: var(--text-color); }
+
+        .tab-bar { background: var(--card-bg); border-top: 0.5px solid var(--divider); display: flex; justify-content: space-around; height: 65px; padding-bottom: env(safe-area-inset-bottom); }
+        .tab-item { display: flex; flex-direction: column; align-items: center; color: var(--ios-gray); text-decoration: none; font-size: 11px; justify-content: center; }
+        .tab-item.active { color: var(--globus-blue); }
+    </style>
+</head>
+<body data-theme="light">
+
+    <header>
+        <div class="logo">Глобус Мобайл</div>
+        <div class="weather-widget" id="weather">...</div>
+        <div onclick="toggleSettings()" style="cursor:pointer; font-size: 20px;">⚙️</div>
+    </header>
+
+    <main>
+        <div class="search-container">
+            <div class="filters-container">
+                <div class="filter-chip active" id="f-none" onclick="setFilter('none')">База</div>
+                <div class="filter-chip" id="f-video" onclick="setFilter('video')">Видео</div>
+                <div class="filter-chip" id="f-shop" onclick="setFilter('shop')">Покупки</div>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Поиск в Глобусе..." autocomplete="off">
+                <button onclick="executeSearch()" style="background: var(--globus-blue); border:none; border-radius:10px; width:40px; height:40px; cursor:pointer; color:white;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+            </div>
+
+            <div id="historyDropdown" class="history-dropdown">
+                <div id="historyList"></div>
+                <div style="font-size: 12px; color: #FF3B30; text-align: center; padding: 10px; cursor: pointer;" onclick="clearHistory()">Очистить историю</div>
+            </div>
+
+            <div class="shortcuts-container" id="shortcutsDisplay"></div>
+        </div>
+    </main>
+
+    <div id="settingsOverlay" class="settings-overlay">
+        <div class="settings-card">
+            <h3>Настройки</h3>
+            <p>Тема: <select id="themeSelect"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></p>
+            <p>Видео: <select id="videoSource"><option value="youtube">YouTube</option><option value="rutube">RuTube</option><option value="vk">VK</option></select></p>
+            <p>Шопинг: <select id="shopSource"><option value="wb">WB</option><option value="ozon">Ozon</option><option value="olx">OLX</option></select></p>
+            <button onclick="saveSettings(); toggleSettings();" style="width:100%; padding:12px; margin-top:20px; border-radius:10px; background:var(--globus-blue); color:white; border:none;">Готово</button>
+        </div>
+    </div>
+
+    <nav class="tab-bar">
+        <a href="#" class="tab-item active"><span>🏠</span><span>Главная</span></a>
+        <a href="https://vadimpapin188.github.io/globus/kids.html" class="tab-item"><span>🧸</span><span>Детям</span></a>
+    </nav>
+
+    <script>
+        let currentFilter = 'none';
+
+        async function getWeather() {
+            try {
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=52.28&longitude=76.96&current_weather=true`);
+                const data = await res.json();
+                document.getElementById('weather').innerHTML = `🌤️ ${Math.round(data.current_weather.temperature)}°C`;
+            } catch (e) { document.getElementById('weather').innerHTML = "☁️ --°C"; }
+        }
+
+        function setFilter(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            document.getElementById('f-' + type).classList.add('active');
+        }
+
+        function executeSearch() {
+            const rawQuery = document.getElementById('searchInput').value.trim();
+            if (!rawQuery) return;
+
+            // История
+            let h = JSON.parse(localStorage.getItem('globus_history') || '[]');
+            if (!h.includes(rawQuery)) { h.unshift(rawQuery); if (h.length > 5) h.pop(); localStorage.setItem('globus_history', JSON.stringify(h)); }
+
+            let url = "";
+            const v = localStorage.getItem('globus_video') || 'youtube';
+            const s = localStorage.getItem('globus_shop') || 'wb';
+
+            if (currentFilter === 'video') {
+                if(v === 'youtube') url = `https://www.youtube.com/results?search_query=${rawQuery}`;
+                if(v === 'rutube') url = `https://rutube.ru/search/?query=${rawQuery}`;
+                if(v === 'vk') url = `https://vk.com/video?q=${rawQuery}`;
+            } else if (currentFilter === 'shop') {
+                if(s === 'wb') url = `https://www.wildberries.ru/catalog/0/search.aspx?search=${rawQuery}`;
+                if(s === 'ozon') url = `https://www.ozon.ru/search/?text=${rawQuery}`;
+                if(s === 'olx') url = `https://www.olx.kz/list/q-${rawQuery}/`;
+            } else {
+                // Твоя база: пробелы меняются на дефисы
+                const formattedQuery = rawQuery.toLowerCase().replace(/ /g, '-');
+                url = "https://sites.google.com/view/globushomett/" + encodeURIComponent(formattedQuery);
+            }
+            window.location.href = url;
+        }
+
+        function applySettings() {
+            const theme = localStorage.getItem('globus_theme') || 'light';
+            document.body.setAttribute('data-theme', theme);
+            document.getElementById('themeSelect').value = theme;
+            document.getElementById('videoSource').value = localStorage.getItem('globus_video') || 'youtube';
+            document.getElementById('shopSource').value = localStorage.getItem('globus_shop') || 'wb';
+
+            const shorts = [{name:"YouTube", url:"https://youtube.com"}, {name:"Ozon", url:"https://ozon.ru"}, {name:"VK", url:"https://vk.com"}];
+            document.getElementById('shortcutsDisplay').innerHTML = shorts.map(s => `
+                <a href="${s.url}" class="shortcut-item">
+                    <div class="shortcut-icon"><img src="https://www.google.com/s2/favicons?domain=${s.url}&sz=64"></div>
+                    <span>${s.name}</span>
+                </a>
+            `).join('');
+        }
+
+        function saveSettings() {
+            localStorage.setItem('globus_theme', document.getElementById('themeSelect').value);
+            localStorage.setItem('globus_video', document.getElementById('videoSource').value);
+            localStorage.setItem('globus_shop', document.getElementById('shopSource').value);
+            applySettings();
+        }
+
+        function toggleSettings() {
+            const s = document.getElementById('settingsOverlay');
+            s.style.display = (s.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function clearHistory() { localStorage.removeItem('globus_history'); document.getElementById('historyDropdown').style.display = 'none'; }
+
+        document.getElementById('searchInput').addEventListener('focus', () => {
+            const h = JSON.parse(localStorage.getItem('globus_history') || '[]');
+            if (h.length > 0) {
+                document.getElementById('historyList').innerHTML = h.map(q => `<div class="history-item" onclick="document.getElementById('searchInput').value='${q}'; executeSearch();">🕒 ${q}</div>`).join('');
+                document.getElementById('historyDropdown').style.display = 'flex';
+            }
+        });
+
+        document.addEventListener('click', (e) => { if (!e.target.closest('.search-container')) document.getElementById('historyDropdown').style.display = 'none'; });
+        document.getElementById("searchInput").addEventListener("keyup", (e) => { if (e.key === "Enter") executeSearch(); });
+
+        applySettings();
+        getWeather();
+    </script>
+</body>
+</html>
